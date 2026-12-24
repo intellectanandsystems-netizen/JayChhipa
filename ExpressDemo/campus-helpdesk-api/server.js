@@ -1,41 +1,47 @@
 
-const express = require('express');
-const db = require('./config/db');
+require('dotenv').config();
 
+const express = require('express');
 const app = express();
 
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
-// Middleware to handle JSON data
+// Middleware
 app.use(express.json());
 
-// API 1: Welcome message
+// Database connection
+require('./config/db');
+
+// Authentication routes
+const authRoutes = require('./routes/authRoutes');
+
+app.use('/api/auth', authRoutes);
+
+// Welcome API
 app.get('/', (req, res) => {
-    res.status(200).json({
+    res.json({
         success: true,
-        message: 'Welcome to My College HelpDesk'
+        message: 'Welcome to Campus Helpdesk API'
     });
 });
 
-// API 2: Server health check
+// Health API
 app.get('/api/health', (req, res) => {
-    res.status(200).json({
+    res.json({
         success: true,
-        message: 'Server running',
-        status: 'Healthy'
+        message: 'Server running'
     });
 });
 
-// API 3: API version
+// Version API
 app.get('/api/version', (req, res) => {
-    res.status(200).json({
+    res.json({
         success: true,
-        message: 'Campus Helpdesk API Version',
         version: '1.0.0'
     });
 });
 
-// Handle invalid routes
+// Invalid route
 app.use((req, res) => {
     res.status(404).json({
         success: false,
