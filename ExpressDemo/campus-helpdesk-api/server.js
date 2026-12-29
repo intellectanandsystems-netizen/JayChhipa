@@ -2,7 +2,9 @@
 require('dotenv').config();
 
 const express = require('express');
+
 const app = express();
+
 
 const PORT = process.env.PORT || 8000;
 
@@ -14,8 +16,11 @@ require('./config/db');
 
 // Authentication routes
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 // Welcome API
 app.get('/', (req, res) => {
