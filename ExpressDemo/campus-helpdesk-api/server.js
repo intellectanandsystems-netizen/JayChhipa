@@ -17,10 +17,19 @@ require('./config/db');
 // Authentication routes
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const technicianRoutes = require('./routes/technicianRoutes');
+const complaintRoutes = require('./routes/complaintRoutes');
+
 
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/technician', technicianRoutes);
+app.use('/api/complaints', complaintRoutes);
+
+
 
 // Welcome API
 app.get('/', (req, res) => {

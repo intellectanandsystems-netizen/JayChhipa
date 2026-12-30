@@ -1,13 +1,9 @@
-
 const jwt = require('jsonwebtoken');
+const db = require('../config/db');
 
-// JWT Authentication Middleware
 const authMiddleware = (req, res, next) => {
-
-    // Get token from Authorization header
     const authHeader = req.headers.authorization;
 
-    // Check whether token exists
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({
             success: false,
@@ -15,38 +11,44 @@ const authMiddleware = (req, res, next) => {
         });
     }
 
-    // Extract token
     const token = authHeader.split(' ')[1];
 
     try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Verify token
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+        const sql = `
+            SELECT id, role, isActive
+            FROM users
+            WHERE id = ?
+        `;
 
-        // Attach user details to request
-        req.user = {
-            id: decoded.id,
-            role: decoded.role
-        };
+        db.query(sql, [decoded.id], (err, result) => {
+            if (err) {
+                return res.status(500).json({
+                    success: false,
+                    message: 'Database error'
+                });
+            }
 
-        // Allow next operation
-        next();
+            if (result.length === 0 || !result[0].isActive) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Account is inactive or unavailable'
+                });
+            }
+
+            req.user = {
+                id: result[0].id,
+                role: result[0].role
+            };
+
+            next();
+        });
 
     } catch (error) {
-
-        if (error.name === 'TokenExpiredError') {
-            return res.status(401).json({
-                success: false,
-                message: 'Token has expired. Please login again.'
-            });
-        }
-
         return res.status(401).json({
             success: false,
-            message: 'Invalid token.'
+            message: 'Invalid or expired token'
         });
     }
 };
