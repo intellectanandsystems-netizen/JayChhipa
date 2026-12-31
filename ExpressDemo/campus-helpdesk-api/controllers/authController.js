@@ -148,6 +148,13 @@ exports.login = (req, res) => {
                 message: 'Account is inactive'
             });
         }
+        // Check whether user has a stored password
+        if (!user.password) {
+            return res.status(401).json({
+                success: false,
+                message: 'Password is not set. Please register again with a valid password.'
+            });
+        }
 
         // Compare entered password with hashed password
         const isMatch = await bcrypt.compare(password, user.password);
