@@ -2,34 +2,40 @@
 require('dotenv').config();
 
 const express = require('express');
-
 const app = express();
-
 
 const PORT = process.env.PORT || 8000;
 
-// Middleware
-app.use(express.json());
+// Import rate limiter
+const { generalLimiter } = require('./middleware/rateLimitMiddleware');
 
-// Database connection
-require('./config/db');
-
-// Authentication routes
+// Import routes
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const technicianRoutes = require('./routes/technicianRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
 
+// Check route imports
+console.log('Auth:', typeof authRoutes);
+console.log('Users:', typeof userRoutes);
+console.log('Admin:', typeof adminRoutes);
+console.log('Technician:', typeof technicianRoutes);
+console.log('Complaints:', typeof complaintRoutes);
 
+// Middleware
+app.use(express.json());
+app.use('/api', generalLimiter);
 
+// Database connection
+require('./config/db');
+
+// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/technician', technicianRoutes);
 app.use('/api/complaints', complaintRoutes);
-
-
 
 // Welcome API
 app.get('/', (req, res) => {

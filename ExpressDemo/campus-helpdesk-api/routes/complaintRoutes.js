@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -10,13 +11,18 @@ const {
     updateComplaintStatus
 } = require('../controllers/complaintStatusController');
 
+const {
+    complaintLimiter
+} = require('../middleware/rateLimitMiddleware');
+
 // All routes require login
 router.use(authMiddleware);
 
-// 1. Create complaint
+// 1. Create complaint - Day 7 rate limiting added
 router.post(
     '/',
     authorizeRoles('student', 'faculty'),
+    complaintLimiter,
     complaintController.createComplaint
 );
 

@@ -156,6 +156,7 @@ exports.login = (req, res) => {
             });
         }
 
+
         // Compare entered password with hashed password
         const isMatch = await bcrypt.compare(password, user.password);
 
@@ -190,4 +191,8 @@ exports.login = (req, res) => {
             }
         });
     });
+};
+module.exports = {
+    register: exports.register,
+    login: exports.login
 };
