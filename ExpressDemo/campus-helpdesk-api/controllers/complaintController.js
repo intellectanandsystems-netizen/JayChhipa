@@ -149,7 +149,38 @@ exports.getComplaintById = (req, res) => {
 
 // 4. UPDATE COMPLAINT
 exports.updateComplaint = (req, res) => {
+
     const complaintId = Number(req.params.id);
+
+    if (!Number.isInteger(complaintId) || complaintId <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Invalid complaint ID'
+        });
+    }
+
+    // Only these fields are allowed
+    const allowedFields = [
+        'title',
+        'description',
+        'category',
+        'location',
+        'priority'
+    ];
+
+    // Check unexpected fields
+    const receivedFields = Object.keys(req.body);
+
+    const invalidFields = receivedFields.filter(
+        field => !allowedFields.includes(field)
+    );
+
+    if (invalidFields.length > 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'Unauthorized fields: ' + invalidFields.join(', ')
+        });
+    }
 
     const {
         title,
@@ -158,13 +189,6 @@ exports.updateComplaint = (req, res) => {
         location,
         priority
     } = req.body;
-
-    if (!Number.isInteger(complaintId) || complaintId <= 0) {
-        return res.status(400).json({
-            success: false,
-            message: 'Invalid complaint ID'
-        });
-    }
 
     if (!title || !description || !category || !location) {
         return res.status(400).json({
@@ -182,14 +206,15 @@ exports.updateComplaint = (req, res) => {
         });
     }
 
-    let sql = `
+    const sql = `
         UPDATE complaints
         SET title = ?, description = ?, category = ?,
             location = ?, priority = ?
         WHERE id = ?
+        ${req.user.role !== 'admin' ? 'AND reportedBy = ?' : ''}
     `;
 
-    let values = [
+    const values = [
         title.trim(),
         description.trim(),
         category.trim(),
@@ -198,13 +223,12 @@ exports.updateComplaint = (req, res) => {
         complaintId
     ];
 
-    // Non-admin users can update only complaints they reported
     if (req.user.role !== 'admin') {
-        sql += ' AND reportedBy = ?';
         values.push(req.user.id);
     }
 
     db.query(sql, values, (err, result) => {
+
         if (err) {
             return res.status(500).json({
                 success: false,
@@ -223,6 +247,7 @@ exports.updateComplaint = (req, res) => {
             success: true,
             message: 'Complaint updated successfully'
         });
+
     });
 };
 

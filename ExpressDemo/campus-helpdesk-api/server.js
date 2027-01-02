@@ -2,7 +2,25 @@
 require('dotenv').config();
 
 const express = require('express');
+const helmet = require('helmet');
+const errorHandler = require('./middleware/errorHandler');
+const cors = require('cors');
 const app = express();
+// Security headers
+app.use(helmet());
+
+// CORS configuration
+app.use(cors({
+    origin: [
+        'http://localhost:3000',
+        'http://localhost:5173'
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+// Limit JSON request size
+app.use(express.json({ limit: '10kb' }));
 
 const PORT = process.env.PORT || 8000;
 
@@ -68,7 +86,7 @@ app.use((req, res) => {
         message: 'API route not found'
     });
 });
-
+app.use(errorHandler);
 // Start server
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);

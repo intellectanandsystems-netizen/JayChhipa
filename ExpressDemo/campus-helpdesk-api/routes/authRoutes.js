@@ -1,23 +1,19 @@
-
 const express = require('express');
 const router = express.Router();
 
-const {
-    register,
-    login
-} = require('../controllers/authController');
+const { register, login } = require('../controllers/authController');
+
+const validateRequest = require('../middleware/validateRequest');
 
 const {
-    loginLimiter,
-    registerLimiter
-} = require('../middleware/rateLimitMiddleware');
+    registerSchema,
+    loginSchema
+} = require('../utils/validationSchemas');
 
-console.log('Register:', typeof register);
-console.log('Login:', typeof login);
-console.log('Register Limiter:', typeof registerLimiter);
-console.log('Login Limiter:', typeof loginLimiter);
+// Register with validation
+router.post('/register', validateRequest(registerSchema), register);
 
-router.post('/register', registerLimiter, register);
-router.post('/login', loginLimiter, login);
+// Login with validation
+router.post('/login', validateRequest(loginSchema), login);
 
 module.exports = router;
